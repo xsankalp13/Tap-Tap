@@ -12,6 +12,7 @@ const NEXT: Partial<Record<OrderStatus, { to: OrderStatus; label: string }>> = {
 };
 
 const COLUMNS: OrderStatus[] = ["new", "preparing", "ready"];
+const COL_EMOJI: Record<string, string> = { new: "🔔", preparing: "🍳", ready: "✅" };
 
 export function OrdersBoard({ restaurantId, initial }: { restaurantId: string; initial: Order[] }) {
   const [supabase] = useState(() => createClient());
@@ -76,14 +77,14 @@ export function OrdersBoard({ restaurantId, initial }: { restaurantId: string; i
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Live orders</h1>
+        <h1 className="text-2xl font-black tracking-tight">Live orders</h1>
         <button className="btn btn-ghost" onClick={() => setSound((s) => !s)}>
           {sound ? <Volume2 size={16} /> : <VolumeX size={16} />} Sound {sound ? "on" : "off"}
         </button>
       </div>
 
       {/* Mobile: one column at a time via tabs. Desktop: all three side by side. */}
-      <div className="sticky top-[88px] z-10 -mx-4 grid grid-cols-3 gap-1.5 bg-[#faf9f7]/95 px-4 py-2 backdrop-blur sm:top-[60px] lg:hidden">
+      <div className="sticky top-[88px] z-10 -mx-4 grid grid-cols-3 gap-1.5 px-4 py-2 backdrop-blur-md sm:top-[60px] lg:hidden">
         {COLUMNS.map((col) => {
           const n = orders.filter((o) => o.status === col).length;
           return (
@@ -92,7 +93,7 @@ export function OrdersBoard({ restaurantId, initial }: { restaurantId: string; i
               onClick={() => setTab(col)}
               className={`rounded-xl px-2 py-2.5 text-sm font-semibold transition ${tab === col ? "btn-brand shadow-sm" : "bg-white text-stone-600 ring-1 ring-stone-200"}`}
             >
-              {STATUS_LABEL[col]}
+              {COL_EMOJI[col]} {STATUS_LABEL[col]}
               <span className={`ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-xs ${tab === col ? "bg-white/25" : col === "new" && n > 0 ? "animate-pulse bg-red-500 text-white" : "bg-stone-100"}`}>{n}</span>
             </button>
           );
@@ -105,10 +106,10 @@ export function OrdersBoard({ restaurantId, initial }: { restaurantId: string; i
           return (
             <section key={col} className={`space-y-3 ${tab === col ? "" : "hidden"} lg:block`}>
               <h2 className="hidden items-center gap-2 text-sm font-semibold uppercase tracking-wide text-stone-500 lg:flex">
-                {STATUS_LABEL[col]}
-                <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs text-stone-700">{list.length}</span>
+                {COL_EMOJI[col]} {STATUS_LABEL[col]}
+                <span className="rounded-full bg-white shadow-sm px-2 py-0.5 text-xs text-stone-700">{list.length}</span>
               </h2>
-              {list.length === 0 && <p className="rounded-2xl border border-dashed border-stone-300 p-8 text-center text-sm text-stone-400">Nothing here yet</p>}
+              {list.length === 0 && <p className="rounded-3xl border-2 border-dashed border-stone-300/70 bg-white/50 p-10 text-center text-sm text-stone-400"><span className="mb-1 block text-3xl">😴</span>Nothing here yet</p>}
               {list.map((o) => (
                 <OrderCard key={o.id} order={o} onStatus={setStatus} />
               ))}

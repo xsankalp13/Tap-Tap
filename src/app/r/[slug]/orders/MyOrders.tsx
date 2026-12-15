@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Clock } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { readSession } from "@/lib/guest-session";
-import { formatINR, STATUS_LABEL, timeAgo } from "@/lib/utils";
+import { foodEmoji, formatINR, STATUS_LABEL, timeAgo } from "@/lib/utils";
 import type { TrackedOrder } from "@/lib/types";
 import { Skeleton } from "@/components/Skeleton";
 
@@ -55,22 +55,27 @@ export function MyOrders({ slug }: { slug: string }) {
         <Link href={`/r/${slug}${tables[0] ? `?table=${tables[0]}` : ""}`} className="mb-3 inline-flex items-center gap-1 text-sm text-stone-500">
           <ArrowLeft size={14} /> Back to menu
         </Link>
-        <h1 className="text-2xl font-extrabold tracking-tight">{state.name ? `${state.name}'s orders` : "My orders"}</h1>
+        <h1 className="text-[26px] font-black tracking-tight">{state.name ? `${state.name}'s orders` : "My orders"}</h1>
         {tables.length > 0 && <p className="text-sm text-stone-500">Table {tables.join(", ")}</p>}
       </div>
 
       {state.orders.length === 0 ? (
-        <div className="card animate-fade-up py-12 text-center text-stone-500">
-          <p className="text-4xl">🧾</p>
+        <div className="animate-fade-up rounded-3xl bg-white py-12 text-center text-stone-500 shadow-sm ring-1 ring-black/5">
+          <p className="animate-bounce-y text-5xl">🧾</p>
           <p className="mt-3 font-medium">No orders in the last 4 hours</p>
           <Link href={`/r/${slug}`} className="btn btn-brand mt-5">Browse the menu</Link>
         </div>
       ) : (
         <>
-          <div className="card animate-fade-up !p-5">
-            <div className="text-sm text-stone-500">{unpaid > 0 ? "Amount to pay" : "All settled"}</div>
-            <div className="mt-0.5 text-3xl font-extrabold tracking-tight">{formatINR(unpaid > 0 ? unpaid : paid)}</div>
-            <p className="mt-1 text-xs text-stone-500">
+          <div
+            className="animate-fade-up relative overflow-hidden rounded-3xl p-5 shadow-lg shadow-black/15"
+            style={{ background: "linear-gradient(145deg, var(--brand), var(--brand-deep))", color: "var(--brand-fg)" }}
+          >
+            <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/20" />
+            <span aria-hidden className="animate-float pointer-events-none absolute right-5 top-4 text-4xl opacity-70">{unpaid > 0 ? "🧾" : "🎉"}</span>
+            <div className="relative text-sm font-semibold opacity-90">{unpaid > 0 ? "Amount to pay" : "All settled"}</div>
+            <div className="relative mt-0.5 text-4xl font-black tracking-tight">{formatINR(unpaid > 0 ? unpaid : paid)}</div>
+            <p className="relative mt-1 text-xs font-medium opacity-90">
               {unpaid > 0
                 ? `Please pay at the counter${paid > 0 ? ` · ${formatINR(paid)} already paid` : ""}`
                 : "Thanks for dining with us!"}
@@ -81,7 +86,7 @@ export function MyOrders({ slug }: { slug: string }) {
             <Link
               key={o.id}
               href={`/r/${slug}/order/${o.id}`}
-              className="card animate-fade-up block transition active:scale-[.99]"
+              className="animate-fade-up block rounded-3xl bg-white p-4 shadow-[0_6px_20px_rgb(0_0_0/.06)] ring-1 ring-black/[.04] transition active:scale-[.99]"
               style={{ animationDelay: `${Math.min(i, 5) * 50}ms` }}
             >
               <div className="flex items-center justify-between gap-3">
@@ -95,7 +100,7 @@ export function MyOrders({ slug }: { slug: string }) {
               <ul className="mt-2 space-y-0.5 text-sm text-stone-600">
                 {o.items.map((it, idx) => (
                   <li key={idx} className="flex justify-between gap-3">
-                    <span><b className="mr-1 text-stone-400">{it.quantity}×</b>{it.name}</span>
+                    <span><b className="mr-1 text-stone-400">{it.quantity}×</b>{foodEmoji(it.name, "")} {it.name}</span>
                     <span>{formatINR(it.price * it.quantity)}</span>
                   </li>
                 ))}

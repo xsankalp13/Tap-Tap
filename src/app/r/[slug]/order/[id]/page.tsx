@@ -1,22 +1,31 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, X } from "lucide-react";
+import { Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { formatINR } from "@/lib/utils";
+import { foodEmoji, formatINR } from "@/lib/utils";
 import type { TrackedOrder } from "@/lib/types";
 import { AutoRefresh } from "./AutoRefresh";
+import { Confetti } from "./Confetti";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const STEPS = [
-  { key: "new", label: "Order received", hint: "The kitchen has your order" },
-  { key: "preparing", label: "Being prepared", hint: "Your food is being made" },
-  { key: "ready", label: "Ready", hint: "On its way to your table" },
-  { key: "completed", label: "Served", hint: "Enjoy your meal!" },
+  { key: "new", label: "Order received", hint: "The kitchen has your order", emoji: "🧾" },
+  { key: "preparing", label: "Being prepared", hint: "Your food is being made with love", emoji: "👨‍🍳" },
+  { key: "ready", label: "Ready", hint: "On its way to your table", emoji: "🔔" },
+  { key: "completed", label: "Served", hint: "Enjoy your meal!", emoji: "😋" },
 ] as const;
 
+const HERO: Record<string, { emoji: string; anim: string }> = {
+  new: { emoji: "🧾", anim: "animate-wiggle" },
+  preparing: { emoji: "👨‍🍳", anim: "animate-bounce-y" },
+  ready: { emoji: "🔔", anim: "animate-bell" },
+  completed: { emoji: "😋", anim: "animate-pop" },
+  cancelled: { emoji: "😕", anim: "" },
+};
+
 const HEADLINE: Record<string, string> = {
-  new: "Order placed!",
+  new: "Order placed! 🎉",
   preparing: "Cooking up your order",
   ready: "Your order is ready!",
   completed: "Enjoy your meal!",
@@ -38,18 +47,16 @@ export default async function OrderPage({ params }: PageProps<"/r/[slug]/order/[
   const finished = cancelled || order.status === "completed";
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 px-4 py-6">
+    <div className="mx-auto max-w-2xl space-y-4 px-4 pb-10 pt-8">
+      <Confetti id={order.id} fire={order.status === "new"} />
       <div className="animate-fade-up text-center">
         <div
-          className={`animate-pop mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full ${cancelled ? "bg-red-100 text-red-600" : "btn-brand"}`}
+          className={`animate-pop relative mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-full text-5xl ${cancelled ? "bg-stone-200" : finished ? "" : "animate-ring"}`}
+          style={cancelled ? undefined : { background: "var(--brand-soft)" }}
         >
-          {cancelled ? <X size={32} strokeWidth={3} /> : (
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-              <path className="animate-draw" d="M5 12.5l4.5 4.5L19 7.5" />
-            </svg>
-          )}
+          <span className={`inline-block ${HERO[order.status].anim}`}>{HERO[order.status].emoji}</span>
         </div>
-        <h1 className="text-2xl font-extrabold tracking-tight">{HEADLINE[order.status]}</h1>
+        <h1 className="text-[26px] font-black tracking-tight">{HEADLINE[order.status]}</h1>
         <p className="mt-1 text-sm text-stone-500">
           Thanks, {order.customer_name} · Order #{order.order_no} · Table {order.table_number}
         </p>
@@ -57,11 +64,11 @@ export default async function OrderPage({ params }: PageProps<"/r/[slug]/order/[
       </div>
 
       {cancelled ? (
-        <div className="card border-red-200 bg-red-50 text-sm text-red-700">
+        <div className="rounded-3xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           This order was cancelled. Please speak to the staff if this is unexpected.
         </div>
       ) : (
-        <ol className="card animate-fade-up !p-5" style={{ animationDelay: "80ms" }}>
+        <ol className="animate-fade-up rounded-3xl bg-white p-5 shadow-[0_6px_20px_rgb(0_0_0/.06)] ring-1 ring-black/[.04]" style={{ animationDelay: "80ms" }}>
           {STEPS.map((s, i) => {
             const done = i < current || order.status === "completed";
             const isCurrent = i === current && order.status !== "completed";
@@ -80,10 +87,10 @@ export default async function OrderPage({ params }: PageProps<"/r/[slug]/order/[
                     done || isCurrent ? "btn-brand" : "bg-stone-200 text-stone-500"
                   } ${isCurrent ? "animate-ring" : ""}`}
                 >
-                  {done ? <Check size={16} strokeWidth={3} /> : i + 1}
+                  {done ? <Check size={16} strokeWidth={3} /> : <span className="text-sm">{s.emoji}</span>}
                 </span>
                 <div className="pt-1">
-                  <div className={`font-semibold leading-tight ${done || isCurrent ? "" : "text-stone-400"}`}>{s.label}</div>
+                  <div className={`font-bold leading-tight ${done || isCurrent ? "" : "text-stone-400"}`}>{s.emoji} {s.label}</div>
                   {(isCurrent || (done && i === current)) && <div className="mt-0.5 text-sm text-stone-500">{s.hint}</div>}
                 </div>
               </li>
@@ -92,25 +99,25 @@ export default async function OrderPage({ params }: PageProps<"/r/[slug]/order/[
         </ol>
       )}
 
-      <div className="card animate-fade-up" style={{ animationDelay: "140ms" }}>
+      <div className="animate-fade-up rounded-3xl bg-white p-5 shadow-[0_6px_20px_rgb(0_0_0/.06)] ring-1 ring-black/[.04]" style={{ animationDelay: "140ms" }}>
         <h2 className="mb-2 text-sm font-semibold text-stone-500">Your order</h2>
         <ul className="divide-y divide-stone-100 text-[15px]">
           {order.items.map((i, idx) => (
             <li key={idx} className="flex justify-between gap-3 py-2.5">
-              <span><b className="mr-1.5 text-stone-500">{i.quantity}×</b>{i.name}</span>
+              <span><span className="mr-1.5">{foodEmoji(i.name)}</span><b className="mr-1.5 text-stone-400">{i.quantity}×</b>{i.name}</span>
               <span className="font-medium">{formatINR(i.price * i.quantity)}</span>
             </li>
           ))}
         </ul>
         <div className="mt-1 flex items-baseline justify-between border-t border-stone-200 pt-3">
           <span className="text-sm text-stone-500">{order.is_paid ? "Paid ✓" : "Total · pay at the restaurant"}</span>
-          <span className="text-xl font-bold">{formatINR(order.total)}</span>
+          <span className="text-2xl font-black">{formatINR(order.total)}</span>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <Link href={`/r/${slug}?table=${order.table_number}`} className="btn btn-ghost !py-3">Order more</Link>
-        <Link href={`/r/${slug}/orders`} className="btn btn-brand !py-3">My bill</Link>
+        <Link href={`/r/${slug}?table=${order.table_number}`} className="btn btn-ghost !rounded-2xl !py-3.5">➕ Order more</Link>
+        <Link href={`/r/${slug}/orders`} className="btn btn-brand !rounded-2xl !py-3.5 shadow-lg shadow-black/15">🧾 My bill</Link>
       </div>
     </div>
   );

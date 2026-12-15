@@ -23,29 +23,39 @@ export default async function RestaurantLayout({ children, params }: LayoutProps
   if (!r) notFound();
 
   return (
-    <div style={brandStyle(r.primary_color)} className="min-h-screen bg-[#faf9f7]">
+    <div style={{ ...brandStyle(r.primary_color), background: "var(--brand-tint)" }} className="min-h-screen">
       <header
-        className="relative overflow-hidden rounded-b-[2rem] shadow-sm"
+        className="relative overflow-hidden pb-9 pt-5"
         style={{
-          background: `radial-gradient(120% 140% at 100% 0%, rgb(255 255 255 / .28), transparent 55%), var(--brand)`,
+          background: "linear-gradient(155deg, var(--brand) 20%, var(--brand-deep))",
           color: "var(--brand-fg)",
         }}
       >
-        <Link href={`/r/${r.slug}`} className="mx-auto flex max-w-2xl items-center gap-3.5 px-5 pb-7 pt-6">
+        {/* decorations */}
+        <div className="pointer-events-none absolute -right-10 -top-14 h-52 w-52 rounded-full bg-white/20" />
+        <div className="pointer-events-none absolute -bottom-16 -left-10 h-44 w-44 rounded-full bg-black/10" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-full max-w-2xl">
+        {[["🍕", "right-6 top-4", "-12deg", "0s"], ["🍔", "right-24 top-14", "10deg", "1.2s"], ["🥗", "right-3 top-20", "6deg", "2.1s"]].map(([e, pos, r2, d]) => (
+          <span key={e} aria-hidden className={`animate-float pointer-events-none absolute text-3xl opacity-60 ${pos}`} style={{ ["--r" as string]: r2, animationDelay: d }}>{e}</span>
+        ))}
+        </div>
+
+        <Link href={`/r/${r.slug}`} className="relative mx-auto flex max-w-2xl items-center gap-3.5 px-5">
           {r.logo_url ? (
-            <img src={r.logo_url} alt="" className="h-14 w-14 shrink-0 rounded-2xl bg-white object-cover shadow-md ring-2 ring-white/70" />
+            <img src={r.logo_url} alt="" className="h-16 w-16 shrink-0 rounded-2xl bg-white object-cover shadow-lg ring-[3px] ring-white/80" />
           ) : (
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/90 text-2xl font-black text-stone-900 shadow-md">
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white text-3xl font-black text-stone-900 shadow-lg">
               {r.name[0]}
             </span>
           )}
           <div className="min-w-0">
-            <h1 className="truncate text-2xl font-extrabold leading-tight tracking-tight">{r.name}</h1>
-            {r.tagline && <p className="truncate text-sm opacity-85">{r.tagline}</p>}
+            <h1 className="truncate text-2xl font-black leading-tight tracking-tight">{r.name}</h1>
+            {r.tagline && <p className="truncate text-sm font-medium opacity-90">{r.tagline}</p>}
           </div>
         </Link>
       </header>
-      {children}
+      {/* rounded "sheet" that overlaps the hero */}
+      <div className="relative -mt-5 rounded-t-[1.75rem]" style={{ background: "var(--brand-tint)" }}>{children}</div>
     </div>
   );
 }

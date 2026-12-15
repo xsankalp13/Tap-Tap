@@ -66,16 +66,16 @@ export function BillsBoard({ restaurantId, numTables, initial }: { restaurantId:
 
   return (
     <div className="space-y-5">
-      <h1 className="text-xl font-semibold">Table bills</h1>
+      <h1 className="text-2xl font-black tracking-tight">Table bills</h1>
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="card !p-4">
-          <div className="text-xs text-stone-500">Outstanding now</div>
+        <div className="card !rounded-3xl !p-4">
+          <div className="text-xs text-stone-500">⏳ Outstanding now</div>
           <div className="mt-0.5 text-2xl font-extrabold tracking-tight">{formatINR(outstanding)}</div>
           <div className="text-xs text-stone-400">{open.length} table{open.length === 1 ? "" : "s"} open</div>
         </div>
-        <div className="card !p-4">
-          <div className="text-xs text-stone-500">Collected today</div>
+        <div className="card !rounded-3xl !p-4">
+          <div className="text-xs text-stone-500">💰 Collected today</div>
           <div className="mt-0.5 text-2xl font-extrabold tracking-tight text-green-700">{today === null ? "…" : formatINR(today)}</div>
           <div className="text-xs text-stone-400">Marked as paid</div>
         </div>
@@ -94,10 +94,10 @@ export function BillsBoard({ restaurantId, numTables, initial }: { restaurantId:
             const inKitchen = list.filter((o) => o.status === "new" || o.status === "preparing").length;
             const names = [...new Set(list.map((o) => o.customer_name))].join(", ");
             return (
-              <article key={table} className="card animate-fade-up flex flex-col !p-0">
+              <article key={table} className="card animate-fade-up flex flex-col !rounded-3xl !p-0">
                 <div className="flex items-start justify-between gap-3 border-b border-stone-100 p-4">
                   <div>
-                    <div className="text-xl font-extrabold leading-tight">Table {table}</div>
+                    <div className="text-xl font-black leading-tight">🍽️ Table {table}</div>
                     <div className="max-w-[12rem] truncate text-xs text-stone-500">{names}</div>
                   </div>
                   <div className="text-right">

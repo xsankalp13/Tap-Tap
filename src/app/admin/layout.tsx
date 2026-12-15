@@ -5,7 +5,7 @@ import { brandStyle } from "@/lib/utils";
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const { restaurant } = await requireStaff();
   return (
-    <div style={brandStyle(restaurant.primary_color)}>
+    <div style={{ ...brandStyle(restaurant.primary_color), background: "linear-gradient(180deg, var(--brand-soft), var(--brand-tint) 320px)" }} className="min-h-screen">
       <PanelShell
         title={restaurant.name}
         subtitle="Restaurant admin"

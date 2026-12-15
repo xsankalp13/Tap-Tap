@@ -21,6 +21,12 @@ body {
 @keyframes slide-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes pop { 0% { transform: scale(.5); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
 @keyframes ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+@keyframes float { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-10px) rotate(calc(var(--r, 0deg) + 8deg)); } }
+@keyframes wiggle { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+@keyframes bounce-y { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-14px); } 60% { transform: translateY(0); } 75% { transform: translateY(-5px); } }
+@keyframes bell { 0%, 100% { transform: rotate(0); } 10%, 30%, 50% { transform: rotate(-16deg); } 20%, 40%, 60% { transform: rotate(16deg); } 70% { transform: rotate(0); } }
+@keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes confetti { 0% { transform: translate3d(0, -20px, 0) rotate(0); opacity: 1; } 100% { transform: translate3d(var(--dx, 0), 105vh, 0) rotate(720deg); opacity: .9; } }
 @keyframes draw { from { stroke-dashoffset: 30; } to { stroke-dashoffset: 0; } }
 
 .animate-fade-up { animation: fade-up .4s cubic-bezier(.2,.7,.2,1) both; }
@@ -28,6 +34,11 @@ body {
 .animate-slide-up { animation: slide-up .32s cubic-bezier(.2,.8,.2,1) both; }
 .animate-pop { animation: pop .35s cubic-bezier(.2,.8,.2,1) both; }
 .animate-ring { animation: ring 1.6s ease-out infinite; }
+.animate-float { animation: float 5s ease-in-out infinite; }
+.animate-wiggle { animation: wiggle 1.2s ease-in-out infinite; }
+.animate-bounce-y { animation: bounce-y 1.4s ease-in-out infinite; }
+.animate-bell { animation: bell 1.6s ease-in-out infinite; transform-origin: top center; }
+.animate-bump { animation: bump .3s ease-out; }
 .animate-draw { stroke-dasharray: 30; animation: draw .5s .15s ease-out both; }
 
 .skeleton { position: relative; overflow: hidden; background: #e9e6e1; border-radius: .75rem; }
