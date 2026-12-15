@@ -13,6 +13,7 @@ create table public.restaurants (
   logo_url      text,
   primary_color text not null default '#e11d48' check (primary_color ~ '^#[0-9a-fA-F]{6}$'),
   num_tables    int  not null default 10 check (num_tables between 1 and 500),
+  google_place_id text check (google_place_id is null or google_place_id ~ '^[A-Za-z0-9_-]{10,200}$'),  -- for the Google review NFC card
   is_active     boolean not null default true,
   created_at    timestamptz not null default now()
 );

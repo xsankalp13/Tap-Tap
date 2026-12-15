@@ -58,6 +58,15 @@ export function RestaurantForm({
           <input name="num_tables" type="number" min={1} max={500} required className="input" defaultValue={restaurant?.num_tables ?? 10} />
         </div>
         <div className="sm:col-span-2">
+          <label className="label">Google Place ID (for the review NFC card, optional)</label>
+          <input name="google_place_id" className="input font-mono text-sm" placeholder="ChIJN1t_tDeuEmsRUsoyG83frY4" defaultValue={restaurant?.google_place_id ?? ""} />
+          <p className="mt-1 text-xs text-stone-500">
+            Find it with Google&apos;s{" "}
+            <a className="underline" target="_blank" rel="noreferrer" href="https://developers.google.com/maps/documentation/places/web-service/place-id">Place ID finder</a>.
+            Guests who tap the NFC card get an AI-drafted review and are sent to this business&apos;s Google review page.
+          </p>
+        </div>
+        <div className="sm:col-span-2">
           <label className="label">Logo (JPG / PNG / WebP, max 3 MB)</label>
           {restaurant?.logo_url && (
             <div className="mb-2 flex items-center gap-3">

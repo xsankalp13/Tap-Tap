@@ -6,6 +6,7 @@ export type Restaurant = {
   logo_url: string | null;
   primary_color: string;
   num_tables: number;
+  google_place_id: string | null;
   is_active: boolean;
   created_at: string;
 };

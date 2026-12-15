@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { foodEmoji, formatINR } from "@/lib/utils";
 import type { TrackedOrder } from "@/lib/types";
+import { getRestaurantBySlug } from "@/lib/restaurant";
 import { AutoRefresh } from "./AutoRefresh";
 import { Confetti } from "./Confetti";
 
@@ -41,6 +42,7 @@ export default async function OrderPage({ params }: PageProps<"/r/[slug]/order/[
   const { data } = await supabase.rpc("get_order", { p_id: id });
   if (!data) notFound();
   const order = data as TrackedOrder;
+  const restaurant = await getRestaurantBySlug(slug);
 
   const cancelled = order.status === "cancelled";
   const current = STEPS.findIndex((s) => s.key === order.status);
@@ -114,6 +116,21 @@ export default async function OrderPage({ params }: PageProps<"/r/[slug]/order/[
           <span className="text-2xl font-black">{formatINR(order.total)}</span>
         </div>
       </div>
+
+      {restaurant?.google_place_id && (order.status === "ready" || order.status === "completed") && (
+        <Link
+          href={`/r/${slug}/review`}
+          className="animate-fade-up flex items-center gap-3 rounded-3xl p-4 shadow-lg shadow-black/10 transition active:scale-[.98]"
+          style={{ background: "linear-gradient(135deg, var(--brand), var(--brand-deep))", color: "var(--brand-fg)" }}
+        >
+          <span className="text-3xl">⭐</span>
+          <span className="flex-1 leading-tight">
+            <span className="block font-black">Enjoyed it?</span>
+            <span className="block text-sm opacity-90">Leave a quick Google review in 20 seconds</span>
+          </span>
+          <span aria-hidden className="text-xl font-black">→</span>
+        </Link>
+      )}
 
       <div className="grid grid-cols-2 gap-3">
         <Link href={`/r/${slug}?table=${order.table_number}`} className="btn btn-ghost !rounded-2xl !py-3.5">➕ Order more</Link>

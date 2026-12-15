@@ -14,12 +14,15 @@ function parseBranding(fd: FormData) {
   const tagline = String(fd.get("tagline") ?? "").trim() || null;
   const primary_color = String(fd.get("primary_color") ?? "");
   const num_tables = Number(fd.get("num_tables"));
+  const google_place_id = String(fd.get("google_place_id") ?? "").trim() || null;
   if (!name) return { error: "Restaurant name is required" } as const;
   if (!slug) return { error: "Slug is required" } as const;
   if (!isHexColor(primary_color)) return { error: "Pick a valid brand colour" } as const;
   if (!Number.isInteger(num_tables) || num_tables < 1 || num_tables > 500)
     return { error: "Tables must be between 1 and 500" } as const;
-  return { values: { name, slug, tagline, primary_color, num_tables } } as const;
+  if (google_place_id && !/^[A-Za-z0-9_-]{10,200}$/.test(google_place_id))
+    return { error: "That doesn't look like a Google Place ID (e.g. ChIJN1t_tDeuEmsRUsoyG83frY4)" } as const;
+  return { values: { name, slug, tagline, primary_color, num_tables, google_place_id } } as const;
 }
 
 function logoFile(fd: FormData) {
