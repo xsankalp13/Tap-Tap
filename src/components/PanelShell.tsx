@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { signOut } from "@/app/login/actions";
+import { NavLinks } from "./NavLinks";
 
 export function PanelShell({
   title,
@@ -15,25 +15,28 @@ export function PanelShell({
 }) {
   return (
     <div className="min-h-screen">
-      <header className="border-b border-stone-200 bg-white print:hidden">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <div className="mr-2">
-            <div className="text-sm font-semibold leading-tight">{title}</div>
-            {subtitle && <div className="text-xs text-stone-500">{subtitle}</div>}
+      <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-white/90 backdrop-blur print:hidden">
+        <div className="mx-auto max-w-6xl px-4 pt-3 sm:flex sm:items-center sm:gap-6 sm:py-3">
+          <div className="mb-2 flex items-center justify-between gap-3 sm:mb-0">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl text-sm font-bold" style={{ background: "var(--brand, #1c1917)", color: "var(--brand-fg, #fff)" }}>
+                {title.replace("Tap Tap · ", "")[0]}
+              </span>
+              <div>
+                <div className="text-sm font-semibold leading-tight">{title}</div>
+                {subtitle && <div className="max-w-[16rem] truncate text-xs text-stone-500">{subtitle}</div>}
+              </div>
+            </div>
+            <form action={signOut} className="sm:order-last">
+              <button className="btn btn-ghost !rounded-full !px-3 !py-1.5" aria-label="Sign out">
+                <LogOut size={14} /> <span className="hidden sm:inline">Sign out</span>
+              </button>
+            </form>
           </div>
-          <nav className="flex flex-1 gap-1 text-sm">
-            {nav.map((n) => (
-              <Link key={n.href} href={n.href} className="rounded-md px-3 py-1.5 text-stone-600 hover:bg-stone-100 hover:text-stone-900">
-                {n.label}
-              </Link>
-            ))}
-          </nav>
-          <form action={signOut}>
-            <button className="btn btn-ghost !px-3 !py-1.5"><LogOut size={14} /> Sign out</button>
-          </form>
+          <div className="sm:flex-1"><NavLinks items={nav} /></div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-5 sm:py-6">{children}</main>
     </div>
   );
 }

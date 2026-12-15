@@ -1,8 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { Clock, Volume2, VolumeX } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { formatINR, timeAgo, STATUS_LABEL } from "@/lib/utils";
+import { formatINR, minutesSince, timeAgo, STATUS_LABEL } from "@/lib/utils";
 import type { Order, OrderStatus } from "@/lib/types";
 
 const NEXT: Partial<Record<OrderStatus, { to: OrderStatus; label: string }>> = {
@@ -17,6 +17,7 @@ export function OrdersBoard({ restaurantId, initial }: { restaurantId: string; i
   const [supabase] = useState(() => createClient());
   const [orders, setOrders] = useState<Order[]>(initial);
   const [sound, setSound] = useState(false);
+  const [tab, setTab] = useState<OrderStatus>("new");
   const soundRef = useRef(false);
   const [, tick] = useState(0);
 
@@ -81,16 +82,33 @@ export function OrdersBoard({ restaurantId, initial }: { restaurantId: string; i
         </button>
       </div>
 
+      {/* Mobile: one column at a time via tabs. Desktop: all three side by side. */}
+      <div className="sticky top-[88px] z-10 -mx-4 grid grid-cols-3 gap-1.5 bg-[#faf9f7]/95 px-4 py-2 backdrop-blur sm:top-[60px] lg:hidden">
+        {COLUMNS.map((col) => {
+          const n = orders.filter((o) => o.status === col).length;
+          return (
+            <button
+              key={col}
+              onClick={() => setTab(col)}
+              className={`rounded-xl px-2 py-2.5 text-sm font-semibold transition ${tab === col ? "btn-brand shadow-sm" : "bg-white text-stone-600 ring-1 ring-stone-200"}`}
+            >
+              {STATUS_LABEL[col]}
+              <span className={`ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-xs ${tab === col ? "bg-white/25" : col === "new" && n > 0 ? "animate-pulse bg-red-500 text-white" : "bg-stone-100"}`}>{n}</span>
+            </button>
+          );
+        })}
+      </div>
+
       <div className="grid gap-4 lg:grid-cols-3">
         {COLUMNS.map((col) => {
           const list = orders.filter((o) => o.status === col).reverse(); // oldest first
           return (
-            <section key={col} className="space-y-3">
-              <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-stone-500">
+            <section key={col} className={`space-y-3 ${tab === col ? "" : "hidden"} lg:block`}>
+              <h2 className="hidden items-center gap-2 text-sm font-semibold uppercase tracking-wide text-stone-500 lg:flex">
                 {STATUS_LABEL[col]}
                 <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs text-stone-700">{list.length}</span>
               </h2>
-              {list.length === 0 && <p className="rounded-xl border border-dashed border-stone-300 p-4 text-center text-sm text-stone-400">Nothing here</p>}
+              {list.length === 0 && <p className="rounded-2xl border border-dashed border-stone-300 p-8 text-center text-sm text-stone-400">Nothing here yet</p>}
               {list.map((o) => (
                 <OrderCard key={o.id} order={o} onStatus={setStatus} />
               ))}
@@ -120,29 +138,33 @@ export function OrdersBoard({ restaurantId, initial }: { restaurantId: string; i
 
 function OrderCard({ order, onStatus }: { order: Order; onStatus: (id: string, s: OrderStatus) => void }) {
   const next = NEXT[order.status];
+  const mins = minutesSince(order.created_at);
+  const late = order.status !== "ready" && mins >= 15;
+  const accent = order.status === "new" ? "border-l-red-500" : order.status === "preparing" ? "border-l-amber-500" : "border-l-green-500";
   return (
-    <article className="card space-y-3 !p-4">
-      <div className="flex items-start justify-between">
+    <article className={`card animate-fade-up space-y-3 border-l-4 ${accent}`}>
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="text-lg font-semibold">Table {order.table_number}</div>
-          <div className="text-xs text-stone-500">#{order.order_no} · {order.customer_name} · {timeAgo(order.created_at)}</div>
+          <div className="text-xl font-extrabold leading-tight">Table {order.table_number}</div>
+          <div className="text-xs text-stone-500">#{order.order_no} · {order.customer_name}</div>
         </div>
-        <div className="font-medium">{formatINR(order.total)}</div>
+        <div className="text-right">
+          <div className="font-bold">{formatINR(order.total)}</div>
+          <div className={`mt-0.5 flex items-center justify-end gap-1 text-xs ${late ? "font-semibold text-red-600" : "text-stone-500"}`}>
+            <Clock size={12} /> {timeAgo(order.created_at)}
+          </div>
+        </div>
       </div>
-      <ul className="space-y-1 text-sm">
+      <ul className="space-y-1 rounded-xl bg-stone-50 p-3 text-[15px]">
         {order.order_items.map((i) => (
-          <li key={i.id} className="flex justify-between gap-3">
-            <span><b>{i.quantity}×</b> {i.name}</span>
-          </li>
+          <li key={i.id}><b className="mr-1.5">{i.quantity}×</b>{i.name}</li>
         ))}
       </ul>
-      {order.note && <p className="rounded-lg bg-amber-50 p-2 text-sm text-amber-900">Note: {order.note}</p>}
+      {order.note && <p className="rounded-xl bg-amber-50 p-2.5 text-sm text-amber-900">📝 {order.note}</p>}
       <div className="flex gap-2">
-        {next && (
-          <button className="btn btn-brand flex-1" onClick={() => onStatus(order.id, next.to)}>{next.label}</button>
-        )}
+        {next && <button className="btn btn-brand flex-1 !py-3" onClick={() => onStatus(order.id, next.to)}>{next.label}</button>}
         <button
-          className="btn btn-danger"
+          className="btn btn-danger !py-3"
           onClick={() => { if (confirm(`Cancel order #${order.order_no}?`)) onStatus(order.id, "cancelled"); }}
         >
           Cancel

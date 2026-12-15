@@ -24,6 +24,8 @@ export function readableText(hex: string) {
 export const brandStyle = (color: string) =>
   ({ "--brand": color, "--brand-fg": readableText(color) }) as React.CSSProperties;
 
+export const minutesSince = (iso: string) => Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+
 export function timeAgo(iso: string) {
   const s = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
   if (s < 60) return "just now";
