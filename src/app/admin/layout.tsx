@@ -11,6 +11,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         subtitle="Restaurant admin"
         nav={[
           { href: "/admin", label: "Live orders" },
+          { href: "/admin/bills", label: "Bills" },
           { href: "/admin/menu", label: "Menu" },
           { href: "/admin/tables", label: "Table QR codes" },
         ]}

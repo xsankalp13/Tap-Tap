@@ -61,9 +61,12 @@ create table public.orders (
   status        text not null default 'new'
                 check (status in ('new', 'preparing', 'ready', 'completed', 'cancelled')),
   total         numeric(10,2) not null default 0,
+  is_paid       boolean not null default false,   -- settled at the restaurant
+  paid_at       timestamptz,
   created_at    timestamptz not null default now()
 );
 create index on public.orders (restaurant_id, created_at desc);
+create index on public.orders (restaurant_id, table_number) where not is_paid;
 
 create table public.order_items (
   id           uuid primary key default gen_random_uuid(),
@@ -134,9 +137,9 @@ create policy "order_items staff read" on public.order_items for select
   using (exists (select 1 from orders o where o.id = order_id and o.restaurant_id = public.my_restaurant_id()));
 create policy "order_items superadmin read" on public.order_items for select using (public.is_superadmin());
 
--- Staff may only change the status column of an order.
+-- Staff may only change status and payment fields of an order.
 revoke update on public.orders from authenticated, anon;
-grant  update (status) on public.orders to authenticated;
+grant  update (status, is_paid, paid_at) on public.orders to authenticated;
 
 -- ─────────────── Customer ordering (no login) ───────────────
 -- Prices are always read from menu_items here, never trusted from the browser.
@@ -200,6 +203,7 @@ create or replace function public.get_order(p_id uuid) returns jsonb
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
     'id', o.id, 'order_no', o.order_no, 'status', o.status, 'total', o.total,
+    'is_paid', o.is_paid,
     'table_number', o.table_number, 'customer_name', o.customer_name,
     'created_at', o.created_at, 'restaurant_name', r.name,
     'items', coalesce((select jsonb_agg(jsonb_build_object(
@@ -209,7 +213,28 @@ language sql stable security definer set search_path = public as $$
   where o.id = p_id;
 $$;
 
+-- A guest's own orders (ids kept on their device), limited to the last 4 hours.
+create or replace function public.get_my_orders(p_slug text, p_ids uuid[]) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(x order by x ->> 'created_at' desc), '[]'::jsonb)
+  from (
+    select jsonb_build_object(
+      'id', o.id, 'order_no', o.order_no, 'status', o.status, 'total', o.total,
+      'is_paid', o.is_paid, 'table_number', o.table_number,
+      'customer_name', o.customer_name, 'created_at', o.created_at,
+      'restaurant_name', r.name,
+      'items', coalesce((select jsonb_agg(jsonb_build_object(
+          'name', i.name, 'price', i.price, 'quantity', i.quantity))
+        from order_items i where i.order_id = o.id), '[]'::jsonb)) as x
+    from orders o join restaurants r on r.id = o.restaurant_id
+    where r.slug = p_slug
+      and o.id = any (p_ids[1:30])
+      and o.created_at > now() - interval '4 hours'
+  ) s;
+$$;
+
 grant execute on function public.place_order(text, int, text, text, jsonb) to anon, authenticated;
+grant execute on function public.get_my_orders(text, uuid[]) to anon, authenticated;
 grant execute on function public.get_order(uuid) to anon, authenticated;
 
 -- ───────────────────── Realtime + Storage ─────────────────────

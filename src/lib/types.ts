@@ -45,6 +45,8 @@ export type Order = {
   note: string | null;
   status: OrderStatus;
   total: number;
+  is_paid: boolean;
+  paid_at: string | null;
   created_at: string;
   order_items: OrderItem[];
 };
@@ -55,6 +57,7 @@ export type TrackedOrder = {
   order_no: number;
   status: OrderStatus;
   total: number;
+  is_paid: boolean;
   table_number: number;
   customer_name: string;
   created_at: string;

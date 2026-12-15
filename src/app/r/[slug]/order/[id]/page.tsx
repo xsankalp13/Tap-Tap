@@ -103,12 +103,15 @@ export default async function OrderPage({ params }: PageProps<"/r/[slug]/order/[
           ))}
         </ul>
         <div className="mt-1 flex items-baseline justify-between border-t border-stone-200 pt-3">
-          <span className="text-sm text-stone-500">Total · pay at the restaurant</span>
+          <span className="text-sm text-stone-500">{order.is_paid ? "Paid ✓" : "Total · pay at the restaurant"}</span>
           <span className="text-xl font-bold">{formatINR(order.total)}</span>
         </div>
       </div>
 
-      <Link href={`/r/${slug}?table=${order.table_number}`} className="btn btn-ghost w-full !py-3">Order something else</Link>
+      <div className="grid grid-cols-2 gap-3">
+        <Link href={`/r/${slug}?table=${order.table_number}`} className="btn btn-ghost !py-3">Order more</Link>
+        <Link href={`/r/${slug}/orders`} className="btn btn-brand !py-3">My bill</Link>
+      </div>
     </div>
   );
 }

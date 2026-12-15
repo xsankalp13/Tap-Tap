@@ -1,9 +1,11 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Leaf, Loader2, Minus, Plus, Search, ShoppingBag, X } from "lucide-react";
+import { Leaf, Loader2, Minus, Plus, Receipt, Search, ShoppingBag, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { readSession, recordOrder } from "@/lib/guest-session";
 import { formatINR } from "@/lib/utils";
 import type { Category, MenuItem } from "@/lib/types";
 
@@ -29,6 +31,7 @@ export function Menu({
   const [table, setTable] = useState<string>(initialTable ? String(initialTable) : "");
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
+  const [orderCount, setOrderCount] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const chipsRef = useRef<HTMLDivElement>(null);
@@ -40,10 +43,12 @@ export function Menu({
       const saved = JSON.parse(localStorage.getItem(cartKey) ?? "{}") as Cart;
       const valid = new Set(items.filter((i) => i.is_available).map((i) => i.id));
       setCart(Object.fromEntries(Object.entries(saved).filter(([id]) => valid.has(id))));
-      setName(localStorage.getItem("taptap-name") ?? "");
+      const sess = readSession(slug);
+      setName(sess?.name ?? "");
+      setOrderCount(sess?.orderIds.length ?? 0);
     } catch {}
     setLoaded(true);
-  }, [cartKey, items]);
+  }, [cartKey, slug, items]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
@@ -119,7 +124,7 @@ export function Menu({
       setBusy(false);
       return setError(error?.message ?? "Could not place the order. Please try again.");
     }
-    localStorage.setItem("taptap-name", name.trim());
+    recordOrder(slug, name.trim(), data as string);
     localStorage.removeItem(cartKey);
     router.push(`/r/${slug}/order/${data}`); // stays "busy" until the next page shows
   }
@@ -150,6 +155,12 @@ export function Menu({
           >
             <Leaf size={14} /> Veg
           </button>
+          {orderCount > 0 && (
+            <Link href={`/r/${slug}/orders`} className="chip relative flex items-center gap-1.5 !py-2" aria-label="My orders and bill">
+              <Receipt size={14} /> Bill
+              <span className="animate-pop absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold btn-brand">{orderCount}</span>
+            </Link>
+          )}
         </div>
         {sections.length > 1 && (
           <div ref={chipsRef} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
