@@ -1,36 +1,23 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tap Tap
 
-## Getting Started
+Multi-restaurant table ordering. Next.js (App Router) + Supabase + Tailwind.
 
-First, run the development server:
+| Who | Where | What |
+|---|---|---|
+| Superadmin | `/superadmin` | Add / edit / disable restaurants, set logo + brand colour + table count, create the restaurant's login |
+| Restaurant staff | `/admin` | Live orders board, menu management, printable table QR codes |
+| Customer | `/r/<slug>?table=5` | Browse menu, order, track status. No login, no online payment (INR, pay at the restaurant) |
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Setup
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Create a Supabase project.
+2. Supabase → SQL Editor → paste and run [`supabase/schema.sql`](supabase/schema.sql).
+3. `cp .env.example .env.local` and fill in the URL, publishable key and secret key (Project Settings → API).
+4. `npm run create-superadmin -- you@example.com 'a-strong-password'`
+5. `npm run dev`, open http://localhost:3000/login.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How it's secured
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Every table has Row Level Security. Staff only see rows for their own `restaurant_id`.
+- Customers never write to tables directly: `place_order()` is a SQL function that reads prices from `menu_items` itself.
+- The secret key is used only in server code (`src/lib/supabase/admin.ts`) after the caller's role is checked.
